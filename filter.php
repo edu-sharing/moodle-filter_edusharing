@@ -21,4 +21,5 @@
  * @copyright metaVentis GmbH — http://metaventis.com
  * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 class_alias(\filter_edusharing\text_filter::class, \filter_edusharing::class);
