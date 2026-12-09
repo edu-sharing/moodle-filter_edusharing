@@ -18,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The legacy fallback for objects without a usage id is called with the course id again.
 
+### Changed
+
+- Code style: blank line after the file header of filter.php (PSR12.Files.FileHeader).
+
 ## [11.0.5] - 2026-11-02
 
 ### Fixed
