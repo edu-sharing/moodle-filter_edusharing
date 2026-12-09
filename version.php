@@ -23,9 +23,9 @@
  */
 
 defined('MOODLE_INTERNAL') || die();
-$plugin->version      = 2026110200;
+$plugin->version      = 2026120900;
 $plugin->component    = 'filter_edusharing';
-$plugin->dependencies = ['mod_edusharing' => 2026110200];
+$plugin->dependencies = ['mod_edusharing' => 2026120900];
 $plugin->requires     = 2024100700;
 $plugin->maturity     = MATURITY_STABLE;
-$plugin->release      = '11.0.5';
+$plugin->release      = '11.0.6';

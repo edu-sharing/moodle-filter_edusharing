@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [11.0.6] - 2026-12-09
+
+### Added
+
+- Objects without a usage, in courses restored by local_edusharing_webservice, are rendered with
+  the current user's ticket, so the repository checks that user's own permissions. A user without
+  read permission sees a notice instead of the object. Requires mod_edusharing 11.0.12.
+
+### Fixed
+
+- The legacy fallback for objects without a usage id is called with the course id again.
+
 ## [11.0.5] - 2026-11-02
 
 ### Fixed
