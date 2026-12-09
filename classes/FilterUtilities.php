@@ -22,6 +22,7 @@ use coding_exception;
 use curl;
 use dml_exception;
 use EduSharingApiClient\EduSharingHelperBase;
+use EduSharingApiClient\MissingRightsException;
 use EduSharingApiClient\NodeDeletedException;
 use EduSharingApiClient\Usage;
 use EduSharingApiClient\UsageDeletedException;
@@ -116,6 +117,9 @@ class FilterUtilities {
         } else {
             throw new EduSharingUserException('edusharing resource id missing in URL or GET');
         }
+        if (!empty($edusharing->nousage)) {
+            return $this->get_html_without_usage($edusharing, $query);
+        }
         $usageid = $edusharing->usage_id;
         if (empty($usageid)) {
             try {
@@ -132,7 +136,7 @@ class FilterUtilities {
             }
         }
         if (empty($usageid)) {
-            return $this->get_html_legacy_fallback($resourceid, $url);
+            return $this->get_html_legacy_fallback($resourceid, $url, (int)$edusharing->course);
         }
         $renderparams = ['width' => $query['width'], 'height' => $query['height']];
         $node = $this->service->get_node(new Usage(
@@ -143,6 +147,46 @@ class FilterUtilities {
             $usageid
         ), $renderparams, $this->utils->get_auth_key());
         return $node['detailsSnippet'] ?? '';
+    }
+
+    /**
+     * Function get_html_without_usage
+     *
+     * For objects without usage (nousage = 1, see mod_edusharing\local\usage_free_restore): the node is
+     * rendered with the ticket of the current user, so the repository checks that user's own permissions.
+     * The node and version are taken from the stored row, never from the request.
+     *
+     * @param stdClass $edusharing
+     * @param array $query the query params of the requested url, only the rendering size is used
+     * @return string the html, or a notice if the user may not read the object
+     * @throws JsonException
+     * @throws Exception
+     */
+    private function get_html_without_usage(stdClass $edusharing, array $query): string {
+        global $CFG, $OUTPUT;
+        $renderparams = [
+            'width'  => $query['width'] ?? '',
+            'height' => $query['height'] ?? '',
+        ];
+        try {
+            $node = $this->service->get_node_rendering_by_ticket(
+                nodeid: $this->utils->get_object_id_from_url($edusharing->object_url),
+                renderingparams: $renderparams,
+                version: $edusharing->object_version === '0' ? null : $edusharing->object_version
+            );
+        } catch (MissingRightsException) {
+            // The repository answered 403: the user lacks Read permission, which is no failure on this side.
+            return $OUTPUT->notification(get_string('error_no_read_permission', 'mod_edusharing'), 'info');
+        }
+        $html = $node['detailsSnippet'] ?? '';
+        // Without a usage the repository cannot provide the content url, so it leads to our redirect.
+        $html = str_replace(
+            '{{{LMS_INLINE_HELPER_SCRIPT}}}',
+            $CFG->wwwroot . '/mod/edusharing/contentRedirect.php?sesskey=' . sesskey()
+                . '&resourceId=' . $edusharing->id . '&containerId=' . $edusharing->course,
+            $html
+        );
+        return str_replace('{{{TICKET}}}', '', $html);
     }
 
     /**
